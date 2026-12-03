@@ -5,12 +5,19 @@ on:
     - cron: "30 18 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: auto-commit-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   auto-commit:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v3
+
+      - name: Sync with latest branch
+        run: git pull --rebase origin "$GITHUB_REF_NAME"
 
       - name: Update file
         run: echo "Updated on $(date)" >> log.txt
